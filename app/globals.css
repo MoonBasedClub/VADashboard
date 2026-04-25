@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 25% 98%;
+  --foreground: 222 40% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 40% 12%;
+  --primary: 194 93% 34%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 28% 92%;
+  --secondary-foreground: 222 35% 20%;
+  --muted: 210 25% 94%;
+  --muted-foreground: 220 15% 40%;
+  --accent: 172 55% 87%;
+  --accent-foreground: 180 38% 16%;
+  --border: 210 20% 86%;
+  --input: 210 20% 86%;
+  --ring: 194 93% 34%;
+  --radius: 0.75rem;
+}
+
+* {
+  @apply border-border;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+  font-feature-settings: "ss01" 1;
+  font-family: "Söhne", "Avenir Next", "Segoe UI", sans-serif;
+}
+
+.bg-grid {
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}

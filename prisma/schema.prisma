@@ -1,0 +1,340 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  owner
+  admin
+  member
+}
+
+enum OnboardingStatus {
+  in_progress
+  completed
+  abandoned
+}
+
+enum AgentStatus {
+  provisioning
+  active
+  paused
+  failed
+}
+
+enum PhoneNumberStatus {
+  provisioning
+  active
+  released
+  failed
+}
+
+enum CallOutcome {
+  unknown
+  qualified
+  booked
+  follow_up
+  spam
+  missed
+}
+
+enum LeadStatus {
+  new
+  qualified
+  contacted
+  won
+  lost
+}
+
+enum SubscriptionStatus {
+  trialing
+  active
+  past_due
+  canceled
+  incomplete
+}
+
+enum WebhookDeliveryStatus {
+  received
+  processed
+  failed
+  dead_letter
+}
+
+model Organization {
+  id                 String               @id @default(uuid())
+  name               String
+  slug               String               @unique
+  ownerUserId        String
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  members            OrganizationMember[]
+  profiles           UserProfile[]
+  businessProfiles   BusinessProfile[]
+  onboardingSessions OnboardingSession[]
+  voiceAgents        VoiceAgent[]
+  phoneNumbers       PhoneNumber[]
+  calls              Call[]
+  callTranscripts    CallTranscript[]
+  callRecordings     CallRecording[]
+  leads              Lead[]
+  leadEvents         LeadEvent[]
+  analyticsDaily     AnalyticsDaily[]
+  subscriptions      Subscription[]
+  usageCounters      UsageCounter[]
+  webhookDeliveries  WebhookDelivery[]
+  auditLogs          AuditLog[]
+}
+
+model OrganizationMember {
+  id             String         @id @default(uuid())
+  organizationId String
+  userId         String
+  role           MembershipRole @default(member)
+  createdAt      DateTime       @default(now())
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+model UserProfile {
+  userId                String    @id
+  fullName              String?
+  defaultOrganizationId String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  organization          Organization? @relation(fields: [defaultOrganizationId], references: [id], onDelete: SetNull)
+
+  @@index([defaultOrganizationId])
+}
+
+model BusinessProfile {
+  id                String       @id @default(uuid())
+  organizationId    String
+  businessName      String
+  industry          String?
+  timezone          String       @default("America/New_York")
+  serviceArea       Json?
+  intakePreferences Json?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId])
+}
+
+model OnboardingSession {
+  id             String           @id @default(uuid())
+  organizationId String
+  step           Int              @default(1)
+  status         OnboardingStatus @default(in_progress)
+  payloadJson    Json?
+  completedAt    DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+}
+
+model VoiceAgent {
+  id                   String      @id @default(uuid())
+  organizationId       String
+  retellAgentId        String      @unique
+  templateVersion      String
+  dynamicVariablesJson Json?
+  status               AgentStatus @default(provisioning)
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  phoneNumbers         PhoneNumber[]
+  calls                Call[]
+
+  @@index([organizationId])
+}
+
+model PhoneNumber {
+  id                  String            @id @default(uuid())
+  organizationId      String
+  retellPhoneNumberId String            @unique
+  e164                String            @unique
+  assignedAgentId     String?
+  status              PhoneNumberStatus @default(provisioning)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  organization        Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assignedAgent       VoiceAgent?       @relation(fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  calls               Call[]
+
+  @@index([organizationId])
+}
+
+model Call {
+  id             String      @id @default(uuid())
+  organizationId String
+  retellCallId   String      @unique
+  agentId        String?
+  phoneNumberId  String?
+  callerE164     String?
+  startedAt      DateTime
+  endedAt        DateTime?
+  durationSec    Int?
+  outcome        CallOutcome @default(unknown)
+  rawPayloadJson Json?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agent          VoiceAgent?  @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  phoneNumber    PhoneNumber? @relation(fields: [phoneNumberId], references: [id], onDelete: SetNull)
+  transcript     CallTranscript?
+  recording      CallRecording?
+  leads          Lead[]
+
+  @@index([organizationId, startedAt])
+}
+
+model CallTranscript {
+  id             String       @id @default(uuid())
+  organizationId String
+  callId         String       @unique
+  transcriptText String
+  summaryText    String?
+  confidence     Float?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  call           Call         @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model CallRecording {
+  id                   String       @id @default(uuid())
+  organizationId       String
+  callId               String       @unique
+  recordingUrl         String
+  recordingDurationSec Int?
+  createdAt            DateTime     @default(now())
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  call                 Call         @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model Lead {
+  id               String       @id @default(uuid())
+  organizationId   String
+  callId           String?      @unique
+  fullName         String?
+  phone            String?
+  email            String?
+  serviceRequested String?
+  urgency          String?
+  budget           Decimal?     @db.Decimal(10, 2)
+  status           LeadStatus   @default(new)
+  estimatedRevenue Decimal?     @db.Decimal(10, 2)
+  source           String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  call             Call?        @relation(fields: [callId], references: [id], onDelete: SetNull)
+  events           LeadEvent[]
+
+  @@index([organizationId, status])
+}
+
+model LeadEvent {
+  id              String       @id @default(uuid())
+  organizationId  String
+  leadId          String
+  fromStatus      LeadStatus?
+  toStatus        LeadStatus
+  note            String?
+  changedByUserId String?
+  createdAt       DateTime     @default(now())
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead            Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, leadId])
+}
+
+model AnalyticsDaily {
+  id                  String       @id @default(uuid())
+  organizationId      String
+  date                DateTime
+  callCount           Int          @default(0)
+  leadCount           Int          @default(0)
+  qualifiedLeadCount  Int          @default(0)
+  estimatedRevenueSum Decimal      @default(0) @db.Decimal(12, 2)
+  bookedJobsCount     Int          @default(0)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, date])
+}
+
+model Subscription {
+  id                   String             @id @default(uuid())
+  organizationId       String
+  stripeCustomerId     String             @unique
+  stripeSubscriptionId String?            @unique
+  planCode             String
+  status               SubscriptionStatus @default(incomplete)
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  organization         Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model UsageCounter {
+  id             String       @id @default(uuid())
+  organizationId String
+  periodStart    DateTime
+  periodEnd      DateTime
+  minutesUsed    Int          @default(0)
+  callsUsed      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, periodStart, periodEnd])
+}
+
+model WebhookDelivery {
+  id            String                @id @default(uuid())
+  provider      String
+  eventId       String
+  organizationId String?
+  eventType     String
+  rawPayloadJson Json?
+  status        WebhookDeliveryStatus @default(received)
+  attemptCount  Int                   @default(0)
+  lastError     String?
+  receivedAt    DateTime              @default(now())
+  processedAt   DateTime?
+  organization  Organization?         @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, eventId])
+  @@index([organizationId, status])
+}
+
+model AuditLog {
+  id            String       @id @default(uuid())
+  organizationId String
+  actorUserId   String?
+  action        String
+  resourceType  String
+  resourceId    String?
+  metaJson      Json?
+  createdAt     DateTime     @default(now())
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
