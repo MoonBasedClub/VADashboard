@@ -6,6 +6,59 @@
 - Turn the existing ad hoc styling into explicit tokens, components, patterns, and rules.
 - Create one reference document that product, design, and engineering can use during the redesign.
 
+## Implementation Status
+- Design-system foundations are now implemented in code.
+- Tokens were expanded in `app/globals.css` and wired into Tailwind in `tailwind.config.ts`.
+- Shared UI primitives were updated in `components/ui/*`.
+- The system has been applied across auth, dashboard, analytics, leads, calls, settings, onboarding, focus mode, and admin surfaces.
+
+## Implemented File Map
+
+### Foundations
+- `app/globals.css`
+- `tailwind.config.ts`
+
+### Updated primitives
+- `components/ui/button.tsx`
+- `components/ui/card.tsx`
+- `components/ui/input.tsx`
+- `components/ui/textarea.tsx`
+- `components/ui/badge.tsx`
+- `components/ui/label.tsx`
+- `components/ui/skeleton.tsx`
+
+### New primitives and patterns
+- `components/ui/form-field.tsx`
+- `components/ui/progress.tsx`
+- `components/ui/section-heading.tsx`
+- `components/ui/empty-state.tsx`
+
+### Updated shared layouts
+- `components/layout/app-sidebar.tsx`
+- `components/layout/topbar.tsx`
+- `components/layout/auth-card.tsx`
+- `components/layout/bento-metrics.tsx`
+- `components/layout/page-transition.tsx`
+
+### Updated product surfaces
+- `app/(auth)/layout.tsx`
+- `app/(auth)/sign-in/page.tsx`
+- `app/(auth)/sign-up/page.tsx`
+- `app/(dashboard)/layout.tsx`
+- `app/(dashboard)/dashboard/page.tsx`
+- `app/(dashboard)/analytics/page.tsx`
+- `app/(dashboard)/calls/page.tsx`
+- `app/(dashboard)/leads/page.tsx`
+- `app/(dashboard)/settings/page.tsx`
+- `app/welcome/page.tsx`
+- `components/onboarding/onboarding-wizard.tsx`
+- `app/(focus)/agent-template/page.tsx`
+- `app/admin/layout.tsx`
+- `components/admin/admin-nav.tsx`
+- `components/admin/admin-organizations-table.tsx`
+- `components/admin/admin-organization-detail.tsx`
+- `components/admin/admin-webhooks-panel.tsx`
+
 ## Current Frontend Audit
 
 ### Source of truth today
@@ -31,6 +84,11 @@
 - State styling is inconsistent. Error, success, warning, info, and selected states do not yet share a single semantic contract.
 - There is no dark theme policy, even though Tailwind is configured for class-based dark mode.
 - Accessibility rules are not documented as product-level standards.
+
+### Gap update after implementation
+- Foundations are no longer token-light; the system now includes expanded color, radius, shadow, and motion tokens.
+- Shared primitives are no longer limited to basic shadcn-style wrappers; they now include reusable form, progress, section-heading, and empty-state patterns.
+- The remaining gap is mainly depth, not absence: chart language, dense data-table patterns, filters, and richer settings modules still need to be built on top of the new foundation.
 
 ## Design System Thesis
 
@@ -405,6 +463,12 @@ Needed additions:
 - Dashboard, auth, onboarding, focus, and admin templates are defined in the system.
 - Accessibility requirements are documented and testable.
 - The redesign can proceed without re-litigating foundational UI decisions on each page.
+
+## Current Outcome
+- The redesign foundation is now live across the existing app shell.
+- The interface has moved from generic card scaffolding toward a calmer, more structured operations-console aesthetic.
+- Shared primitives now carry more of the design burden, which should make the next revamp passes faster and more consistent.
+- The next major layer should focus on richer product-specific patterns: charts, filters, tables, detailed settings modules, and production-ready empty/loading/error states per screen.
 
 ## Immediate Redesign Priorities
 1. Expand tokens and semantic naming in `app/globals.css` and `tailwind.config.ts`.

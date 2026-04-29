@@ -22,8 +22,8 @@ export function AdminNav() {
             key={item.href}
             href={item.href}
             className={cn(
-              "rounded-md px-3 py-1.5 text-sm transition-colors",
-              active ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:opacity-90"
+              "rounded-lg px-3 py-2 text-sm font-medium transition-all duration-base ease-standard",
+              active ? "bg-primary text-primary-foreground shadow-xs" : "bg-secondary/72 text-secondary-foreground hover:bg-secondary"
             )}
           >
             {item.label}

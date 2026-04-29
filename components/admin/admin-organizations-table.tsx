@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -69,9 +70,9 @@ export function AdminOrganizationsTable() {
               const latestSub = item.subscriptions[0];
 
               return (
-                <div key={item.id} className="flex flex-col gap-3 rounded-md border p-4 md:flex-row md:items-center md:justify-between">
+                <div key={item.id} className="flex flex-col gap-4 rounded-xl border border-border/70 bg-secondary/25 p-4 md:flex-row md:items-center md:justify-between">
                   <div>
-                    <p className="font-medium">{item.name}</p>
+                    <p className="font-medium tracking-[-0.02em]">{item.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {item.slug} • {new Date(item.createdAt).toLocaleDateString()}
                     </p>
@@ -89,7 +90,9 @@ export function AdminOrganizationsTable() {
                 </div>
               );
             })}
-            {items.length === 0 ? <p className="text-sm text-muted-foreground">No organizations found.</p> : null}
+            {items.length === 0 ? (
+              <EmptyState title="No organizations found" description="Organizations will appear here once workspace provisioning has been completed." />
+            ) : null}
           </div>
         ) : null}
       </CardContent>

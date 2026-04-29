@@ -24,14 +24,17 @@ export function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden w-64 shrink-0 border-r bg-card/80 px-4 py-6 lg:block">
-      <div className="mb-8 flex items-center gap-2 px-2">
-        <div className="rounded-lg bg-primary p-2 text-primary-foreground">
+    <aside className="hidden w-72 shrink-0 border-r border-border/70 bg-card/56 px-5 py-6 backdrop-blur-sm lg:block">
+      <div className="mb-8 flex items-center gap-3 px-2">
+        <div className="rounded-lg bg-primary p-2.5 text-primary-foreground shadow-xs">
           <Gauge className="h-4 w-4" />
         </div>
-        <p className="text-sm font-semibold tracking-wide">VA Dashboard</p>
+        <div>
+          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">VA Dashboard</p>
+          <p className="text-sm font-semibold tracking-[-0.03em]">Operations Console</p>
+        </div>
       </div>
-      <nav className="space-y-1">
+      <nav className="space-y-1.5">
         {items.map((item) => {
           const active = pathname === item.href;
           const Icon = item.icon;
@@ -41,8 +44,10 @@ export function AppSidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-all duration-page",
-                active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-base ease-standard",
+                active
+                  ? "bg-primary/10 text-primary shadow-xs ring-1 ring-primary/10"
+                  : "text-muted-foreground hover:bg-secondary/72 hover:text-foreground"
               )}
             >
               <Icon className="h-4 w-4" />
@@ -51,6 +56,10 @@ export function AppSidebar() {
           );
         })}
       </nav>
+      <div className="panel-surface-subtle mt-8 space-y-2 p-4">
+        <p className="eyebrow">Workspace Status</p>
+        <p className="text-sm font-medium tracking-[-0.02em] text-foreground">Provisioning, analytics, and lead routing are all visible from one system.</p>
+      </div>
     </aside>
   );
 }

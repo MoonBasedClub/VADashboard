@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 
 import { AuthCard } from "@/components/layout/auth-card";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { createSupabaseBrowserClient } from "@/lib/auth/supabase-browser";
 
 export default function SignInPage() {
@@ -15,12 +15,12 @@ export default function SignInPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: "error" | "success"; message: string } | null>(null);
 
   const onSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoading(true);
-    setError(null);
+    setNotice(null);
 
     const supabase = createSupabaseBrowserClient();
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
@@ -28,7 +28,7 @@ export default function SignInPage() {
     setLoading(false);
 
     if (signInError) {
-      setError(signInError.message);
+      setNotice({ tone: "error", message: signInError.message });
       return;
     }
 
@@ -38,7 +38,7 @@ export default function SignInPage() {
 
   const onMagicLink = async () => {
     setLoading(true);
-    setError(null);
+    setNotice(null);
 
     const supabase = createSupabaseBrowserClient();
     const { error: magicError } = await supabase.auth.signInWithOtp({
@@ -51,25 +51,33 @@ export default function SignInPage() {
     setLoading(false);
 
     if (magicError) {
-      setError(magicError.message);
+      setNotice({ tone: "error", message: magicError.message });
       return;
     }
 
-    setError("Magic link sent. Check your inbox.");
+    setNotice({ tone: "success", message: "Magic link sent. Check your inbox." });
   };
 
   return (
     <AuthCard title="Welcome Back" description="Sign in to manage your AI voice operations.">
       <form onSubmit={onSignIn} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+        <FormField htmlFor="email" label="Email">
           <Input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="password">Password</Label>
+        </FormField>
+        <FormField htmlFor="password" label="Password">
           <Input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-        </div>
-        {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+        </FormField>
+        {notice ? (
+          <p
+            className={
+              notice.tone === "error"
+                ? "rounded-lg border border-destructive/15 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                : "rounded-lg border border-success/15 bg-success/10 px-3 py-2 text-sm text-success"
+            }
+          >
+            {notice.message}
+          </p>
+        ) : null}
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? "Signing in..." : "Sign in"}
         </Button>

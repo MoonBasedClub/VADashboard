@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 
 type WebhookItem = {
   id: string;
@@ -136,7 +137,7 @@ export function AdminWebhooksPanel() {
         {!loading && data ? (
           <div className="space-y-2">
             {data.items.map((item) => (
-              <div key={item.id} className="space-y-2 rounded-md border p-3">
+              <div key={item.id} className="space-y-2 rounded-xl border border-border/70 bg-secondary/25 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold">
@@ -162,10 +163,12 @@ export function AdminWebhooksPanel() {
                     </Button>
                   </div>
                 </div>
-                {item.lastError ? <p className="text-xs text-amber-700">{item.lastError}</p> : null}
+                {item.lastError ? <p className="text-xs text-warning">{item.lastError}</p> : null}
               </div>
             ))}
-            {data.items.length === 0 ? <p className="text-sm text-muted-foreground">No webhook deliveries found.</p> : null}
+            {data.items.length === 0 ? (
+              <EmptyState title="No webhook deliveries found" description="Filtered webhook deliveries will appear here when events start flowing through the admin queue." />
+            ) : null}
           </div>
         ) : null}
       </CardContent>

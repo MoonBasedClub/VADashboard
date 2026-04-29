@@ -16,7 +16,7 @@ export default async function WelcomePage() {
 
   return (
     <PageTransition>
-      <div className="mx-auto w-full max-w-4xl px-4 py-10 lg:px-6">
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 lg:px-6">
         <OnboardingWizard />
       </div>
     </PageTransition>

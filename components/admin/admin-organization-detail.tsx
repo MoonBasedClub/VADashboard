@@ -5,6 +5,8 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 
 type OrganizationDetail = {
@@ -96,17 +98,16 @@ export function AdminOrganizationDetail({ organizationId }: { organizationId: st
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
           {!loading && item ? (
             <div className="space-y-4">
-              <div className="rounded-md border p-4 text-sm">
-                <p className="font-medium">{item.name}</p>
+              <div className="rounded-xl border border-border/70 bg-secondary/25 p-4 text-sm">
+                <p className="font-medium tracking-[-0.02em]">{item.name}</p>
                 <p className="text-muted-foreground">
                   {item.slug} • {new Date(item.createdAt).toLocaleString()}
                 </p>
               </div>
               <form onSubmit={onSubmit} className="flex flex-col gap-3 md:flex-row md:items-end">
-                <div className="w-full md:max-w-md">
-                  <p className="mb-1 text-sm font-medium">Organization Name</p>
-                  <Input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} required />
-                </div>
+                <FormField label="Organization name" htmlFor="organization-name" className="w-full md:max-w-md">
+                  <Input id="organization-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={120} required />
+                </FormField>
                 <Button type="submit" disabled={saving}>
                   {saving ? "Saving..." : "Save Name"}
                 </Button>
@@ -122,12 +123,12 @@ export function AdminOrganizationDetail({ organizationId }: { organizationId: st
         </CardHeader>
         <CardContent className="space-y-2">
           {item?.members.map((member) => (
-            <div key={member.id} className="flex items-center justify-between rounded-md border p-3 text-sm">
+            <div key={member.id} className="flex items-center justify-between rounded-xl border border-border/70 bg-secondary/25 p-3 text-sm">
               <p className="font-mono">{member.userId}</p>
               <Badge variant="muted">{member.role}</Badge>
             </div>
           ))}
-          {!item?.members.length ? <p className="text-sm text-muted-foreground">No members found.</p> : null}
+          {!item?.members.length ? <EmptyState title="No members found" description="Members assigned to the organization will appear here." /> : null}
         </CardContent>
       </Card>
 
@@ -137,7 +138,7 @@ export function AdminOrganizationDetail({ organizationId }: { organizationId: st
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           {item?.subscriptions.map((subscription) => (
-            <div key={subscription.id} className="flex items-center justify-between rounded-md border p-3">
+            <div key={subscription.id} className="flex items-center justify-between rounded-xl border border-border/70 bg-secondary/25 p-3">
               <p>
                 {subscription.planCode} • {subscription.status}
               </p>
@@ -146,8 +147,8 @@ export function AdminOrganizationDetail({ organizationId }: { organizationId: st
               </p>
             </div>
           ))}
-          {!item?.subscriptions.length ? <p className="text-muted-foreground">No subscription records found.</p> : null}
-          <div className="rounded-md border p-3">
+          {!item?.subscriptions.length ? <EmptyState title="No subscriptions found" description="Subscription records will show up once billing is connected." /> : null}
+          <div className="rounded-xl border border-border/70 bg-secondary/25 p-3">
             <p className="font-medium">Latest Usage Window</p>
             <p className="text-muted-foreground">
               {latestUsage

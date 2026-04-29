@@ -5,19 +5,21 @@ import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-md text-sm font-medium transition-all duration-page disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-base ease-standard disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:brightness-110",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/70",
-        ghost: "hover:bg-secondary",
-        outline: "border border-input bg-card hover:bg-secondary"
+        default: "bg-primary text-primary-foreground shadow-xs hover:-translate-y-0.5 hover:brightness-105",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/78",
+        ghost: "text-muted-foreground hover:bg-secondary/80 hover:text-foreground",
+        outline: "border border-border bg-card/80 text-foreground hover:border-border-strong hover:bg-secondary/72",
+        danger: "bg-destructive text-destructive-foreground shadow-xs hover:-translate-y-0.5 hover:brightness-105"
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8"
+        sm: "h-9 px-3 text-xs",
+        lg: "h-11 px-5 text-sm",
+        icon: "h-10 w-10"
       }
     },
     defaultVariants: {

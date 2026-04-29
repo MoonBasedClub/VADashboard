@@ -15,19 +15,20 @@ export function BentoMetrics() {
         const Icon = card.icon;
 
         return (
-          <Card key={card.label} className="border-primary/10">
-            <CardHeader>
+          <Card key={card.label} variant="interactive" className="overflow-hidden border-primary/10">
+            <CardHeader className="relative">
+              <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-primary/0 via-primary/25 to-primary/0" />
               <CardTitle className="text-sm text-muted-foreground">{card.label}</CardTitle>
             </CardHeader>
             <CardContent className="flex items-end justify-between">
               <div>
-                <p className="text-2xl font-bold">{card.value}</p>
-                <p className="mt-1 flex items-center gap-1 text-sm text-emerald-600">
+                <p className="metric-value">{card.value}</p>
+                <p className="mt-1 flex items-center gap-1 text-sm text-success">
                   <ArrowUpRight className="h-3.5 w-3.5" />
                   {card.delta}
                 </p>
               </div>
-              <div className="rounded-lg bg-primary/10 p-2 text-primary">
+              <div className="rounded-xl border border-primary/10 bg-primary/10 p-2.5 text-primary">
                 <Icon className="h-4 w-4" />
               </div>
             </CardContent>

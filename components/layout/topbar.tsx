@@ -12,18 +12,20 @@ export async function Topbar() {
   const isAdmin = isInternalAdminEmail(user?.email);
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/85 px-4 backdrop-blur lg:px-8">
-      <div>
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Voice Agent SaaS</p>
-        <p className="text-sm font-semibold">Operations Console</p>
+    <header className="sticky top-0 z-10 flex min-h-[4.5rem] items-center justify-between border-b border-border/70 bg-background/72 px-4 backdrop-blur lg:px-8">
+      <div className="space-y-1">
+        <p className="eyebrow">Voice Agent SaaS</p>
+        <p className="text-sm font-semibold tracking-[-0.03em]">Operations Console</p>
       </div>
       <form action="/api/auth/sign-out" method="post" className="flex items-center gap-3">
         {isAdmin ? (
-          <Button variant="ghost" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild>
             <Link href="/admin">Admin</Link>
           </Button>
         ) : null}
-        <span className="hidden text-sm text-muted-foreground md:inline">{user?.email ?? "anonymous"}</span>
+        <span className="hidden rounded-full border border-border bg-card/80 px-3 py-2 text-sm text-muted-foreground md:inline">
+          {user?.email ?? "anonymous"}
+        </span>
         <Button variant="secondary" size="sm" type="submit">
           Sign out
         </Button>
